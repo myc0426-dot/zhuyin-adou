@@ -326,7 +326,7 @@ def partner_body(body, cfg):
     sub(r'<div class="pochita-pop hidden" id="pochitaPop"[^>]*>\s*<img[^>]*>\s*<div class="pochita-bubble">[^<]*</div>\s*</div>\n',
         PJ.OVERLAY_HTML.replace("{CAPS}", cap["img"]))
     # adou slots (wood / break / end) use the no-card wave pose
-    body = body.replace('<img src="images/adou.webp" alt="阿豆" width="221" height="512">', avatar_img)
+    body = body.replace('<img src="images/adou.webp" alt="阿豆" width="215" height="512">', avatar_img)
     # partner bar under the header
     body = body.replace("  <main>\n", PJ.BAR_HTML + "  <main>\n", 1)
     lead = ("答對注音，就能收服夥伴！" if mode == "capture" else "每複習完一關，夥伴就會出來幫忙！")

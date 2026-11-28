@@ -5,12 +5,51 @@ JS = r'''
   /* ---------- partners (lessons 3-4): capture / call-out ---------- */
   const PARTNERS = L.partners || [];
   const CAP_MODE = L.mode;
+  const STORE = "zhuyin-adou-partners";
   const got = {};
   const prog = {};
   const called = {};
   const tapped = {};
-  function pCount() { return Object.keys(got).length; }
-  function renderBar() {
+  function pCount() { return PARTNERS.filter(function (p) { return !!got[p.key]; }).length; }
+  function loadGot() {
+    try {
+      const o = JSON.parse(localStorage.getItem(STORE) || "{}");
+      PARTNERS.forEach(function (p) { if (o && o[p.key]) got[p.key] = true; });
+    } catch (e) {}
+  }
+  function saveGot() {
+    try {
+      const cur = JSON.parse(localStorage.getItem(STORE) || "{}") || {};
+      PARTNERS.forEach(function (p) { if (got[p.key]) cur[p.key] = true; });
+      localStorage.setItem(STORE, JSON.stringify(cur));
+    } catch (e) {}
+  }
+  function syncCast(animate) {
+    ["partnersWelcome", "partnersBreak", "partnersEnd"].forEach(function (id) {
+      const root = $("#" + id);
+      if (!root) return;
+      $$("img[data-k]", root).forEach(function (im) {
+        const done = !!got[im.getAttribute("data-k")];
+        const wasSil = im.classList.contains("sil");
+        const visible = !!(im.offsetParent || (im.getClientRects && im.getClientRects().length));
+        if (done) {
+          if (wasSil && animate && visible) {
+            im.classList.remove("sil");
+            im.classList.remove("reveal");
+            void im.offsetWidth;
+            im.classList.add("reveal");
+          } else {
+            im.classList.remove("sil");
+            im.classList.remove("reveal");
+          }
+        } else {
+          im.classList.add("sil");
+          im.classList.remove("reveal");
+        }
+      });
+    });
+  }
+  function renderBar(animate) {
     PARTNERS.forEach(function (p) {
       const slot = $("#slot-" + p.key);
       if (!slot) return;
@@ -21,8 +60,10 @@ JS = r'''
       $$(".pb-dot", slot).forEach(function (d, i) { d.classList.toggle("on", done || i < n); });
     });
     $("#pbCount").textContent = pCount() + "／" + PARTNERS.length;
+    syncCast(!!animate);
   }
   function buildBar() {
+    loadGot();
     $("#pbSlots").innerHTML = PARTNERS.map(function (p) {
       let dots = "";
       if (CAP_MODE === "capture") for (let i = 0; i < L.quizPer; i++) dots += "<i class=\"pb-dot\"></i>";
@@ -30,7 +71,7 @@ JS = r'''
       return "<div class=\"pb-slot\" id=\"slot-" + p.key + "\"><img src=\"../images/" + p.img + "\" alt=\"" + p.name + "\">" +
         "<div class=\"pb-txt\"><span class=\"pb-name\">？？？</span><span class=\"pb-meta\">" + tag + dots + "</span></div></div>";
     }).join("");
-    renderBar();
+    renderBar(false);
   }
   function partnerFor(sym) { return PARTNERS.filter(function (p) { return p.sym === sym; })[0]; }
   function quizAfterCorrect(q, cont) {
@@ -60,9 +101,9 @@ JS = r'''
   function endPartners() {
     if (CAP_MODE === "callout") {
       PARTNERS.forEach(function (p) { got[p.key] = true; });
-      renderBar();
+      saveGot();
     }
-    $$("#partnersEnd img[data-k]").forEach(function (im) { im.classList.toggle("sil", !got[im.getAttribute("data-k")]); });
+    renderBar(true);
     const ec = $("#endCount");
     if (ec) ec.textContent = CAP_MODE === "capture"
       ? "今天收服了 " + pCount() + "／" + PARTNERS.length + " 個夥伴"
@@ -79,7 +120,8 @@ JS = r'''
       finished = true;
       ov.classList.add("hidden");
       got[p.key] = true;
-      renderBar();
+      saveGot();
+      renderBar(true);
       const slot = $("#slot-" + p.key);
       if (slot) { slot.classList.remove("pop"); void slot.offsetWidth; slot.classList.add("pop"); }
       capBusy = false;
@@ -159,7 +201,7 @@ CSS = r'''
 .pb-slots { display:flex; gap:10px; }
 .pb-slot { display:flex; align-items:center; gap:8px; padding:3px 12px 3px 6px; border-radius:999px; background:#fff;
   border:2px dashed #CDBE98; min-width: 150px; }
-.pb-slot img { height:40px; width:auto; filter: brightness(0) opacity(.28); transition: filter .3s; }
+.pb-slot img { height:40px; width:auto; filter: brightness(0) opacity(.28); transition: filter .5s ease, transform .5s ease; }
 .pb-slot.got { border:2px solid #F0B429; background:#FFF8DC; }
 .pb-slot.got img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 .pb-slot.pop { animation: pbpop .7s ease; }
@@ -202,6 +244,12 @@ CSS = r'''
 .cre-row { display:flex; align-items:flex-end; justify-content:center; gap:6px; }
 .cre-row img { height:100%; width:auto; display:block; filter: drop-shadow(0 4px 8px rgba(36,52,60,.22)); }
 .cre-row img.sil { filter: brightness(0) opacity(.3); }
+.cre-row img.reveal { animation: creReveal .7s ease forwards; }
+@keyframes creReveal {
+  0% { filter: brightness(0) opacity(.3); transform: scale(.86); }
+  55% { filter: brightness(1.15) opacity(1); transform: scale(1.08); }
+  100% { filter: drop-shadow(0 4px 8px rgba(36,52,60,.22)); transform: scale(1); }
+}
 .welcome-cast .cre-row, .cast-break .cre-row, .cast-end .cre-row { height: 150px; }
 .cast-break .capsule-pic { height: 130px; width:auto; }
 .cast-break .adou-pic, .cast-end .adou-pic { height: 200px; }

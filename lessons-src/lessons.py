@@ -57,7 +57,7 @@ TEAM_TRAIN = dict(
     teacher=dict(img="trainer_card.webp", name="阿豆", w=278, h=512,
                  card=dict(left="7%", top="41.3%", width="35%", height="14%", rotate="-5.5deg")),
     buddy=dict(img="p_dian.webp", name="夥伴", w=382, h=420, cheer="加油！"),
-    avatar=dict(img="trainer_wave.webp", w=293, h=512),
+    avatar=dict(img="trainer_wave.webp", w=294, h=512),
 )
 CAPSULE = dict(img="capsule.webp", w=162, h=256)
 PARTNER_ALL = [
