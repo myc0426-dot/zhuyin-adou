@@ -9,7 +9,7 @@ from build import font_css  # noqa: E402
 
 CARDS = [
     (1, "ㄅ ㄆ ㄇ", "第一次見面", "#E85D4C", "#FDE9E5", ["adou.webp"]),
-    (2, "ㄈ ㄉ ㄊ", "冒險隊出發", "#E0742C", "#FFF0DF", ["captain.webp", "adou.webp", "shanshan.webp"]),
+    (2, "ㄈ ㄉ ㄊ", "瑪奇瑪和波奇塔又來了", "#E0742C", "#FFF0DF", ["makima.webp", "adou.webp", "pochita.webp"]),
     (3, "ㄋ ㄌ ㄍ", "尋找注音寶物", "#D9488B", "#FCE6F0", ["captain.webp", "adou.webp", "shanshan.webp"]),
     (4, "複習 ㄅ～ㄍ", "複習大冒險", "#3B6FD9", "#E4ECFC", ["captain.webp", "adou.webp", "shanshan.webp"]),
 ]

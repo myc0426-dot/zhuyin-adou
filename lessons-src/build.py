@@ -19,6 +19,10 @@ VOICE, RATE, PITCH = "zh-TW-HsiaoChenNeural", "-10%", "+5Hz"
 sys.path.insert(0, str(SRC))
 from lessons import SYM, QUIZ_WORDS, PAIRS, TEAM, LESSONS, NUM_ZH  # noqa: E402
 
+def lesson_team(C):
+    return C.get("team") or TEAM
+
+
 STROKES = json.loads((SRC / "data" / "strokes.json").read_text(encoding="utf-8"))
 WOOD_INTRO = "接下來玩一二三木頭人。阿豆會走動，聽到木頭人就要站住。"
 STROKE_INTRO = "來看筆順。先看怎麼寫，再用手指或滑鼠，沿著淡淡的字描一描。"
@@ -63,7 +67,7 @@ def build_config(n):
             quiz.append(dict(ans=k, say=f"{w}。是哪一個音開頭呢？", label=w))
     return dict(n=n, keys=keys, learnKeys=learn_keys, groups=C.get("groups") or [], pages=pages, symbols=symbols,
                 listen=listen, quiz=quiz, quizPer=C["quiz_per"], pairs={k: PAIRS.get(k) for k in keys},
-                next=C["next_keys"], teacher=TEAM["teacher"], buddy=TEAM["buddy"])
+                next=C["next_keys"], teacher=lesson_team(C)["teacher"], buddy=lesson_team(C)["buddy"])
 
 
 def engine_fixed_lines(app_src):
@@ -173,20 +177,20 @@ def patch_app(app, cfg):
     for a, b in reps:
         assert a in app, "missing in app.js: " + a[:60]
         app = app.replace(a, b)
-    app = app.replace("瑪奇瑪老師", TEAM["teacher"]["name"]).replace("瑪奇瑪", TEAM["teacher"]["name"]).replace("波奇塔", TEAM["buddy"]["name"])
+    app = app.replace("瑪奇瑪老師", cfg["teacher"]["name"]).replace("瑪奇瑪", cfg["teacher"]["name"]).replace("波奇塔", cfg["buddy"]["name"])
     # welcome minis: tap to hear the isolated sound (the symbol itself)
     app = app.replace('    L.learnKeys.forEach(buildLearnScreen);',
                       '    $$("#welcomeGlyphs .mini").forEach(function (m, i) { m.style.cursor = "pointer"; m.addEventListener("click", function () { unlockAudio(); speak(SYMBOLS[KEYS[i]].ch); }); });\n    L.learnKeys.forEach(buildLearnScreen);', 1)
     return app
 
 
-def img_tag(who):
-    t = TEAM[who]
+def img_tag(who, cfg):
+    t = cfg[who]
     return f'<img src="../images/{t["img"]}" alt="{t["name"]}" width="{t["w"]}" height="{t["h"]}">'
 
 
 def patch_body(body, cfg):
-    n = cfg["n"]; C = LESSONS[n]; keys = cfg["keys"]; tname = TEAM["teacher"]["name"]
+    n = cfg["n"]; C = LESSONS[n]; keys = cfg["keys"]; tname = cfg["teacher"]["name"]
     chs = "、".join(SYM[k]["ch"] for k in keys)
     if C.get("groups"):
         learn = []
@@ -194,7 +198,7 @@ def patch_body(body, cfg):
             learn.append(f'    <section class="screen" id="sc-learn-g{i}" data-title="{C["group_title"][i]}">\n'
                          f'      <h2>{C["group_title"][i]}</h2>\n'
                          f'      <p class="lead">點一點符號，{tname}會把它舉起來，再一起念一次。</p>\n'
-                         f'      <div class="makima-holder" id="makimaG{i}">{img_tag("teacher")}<span class="makima-card-glyph"></span></div>\n'
+                         f'      <div class="makima-holder" id="makimaG{i}">{img_tag("teacher", cfg)}<span class="makima-card-glyph"></span></div>\n'
                          f'      <div class="sym-grid" id="grp{i}"></div>\n    </section>')
         learn_html = "\n".join(learn)
     else:
@@ -220,23 +224,23 @@ def patch_body(body, cfg):
          f'<a class="hw-link" href="../lesson{n:02d}_作業.pdf" download>下載第 {n} 課作業單（PDF）</a>\n'
          f'        <div><a class="plan-link" href="../lesson{n:02d}_教案.pdf" target="_blank" rel="noopener">給爸爸：第 {n} 課教案（PDF）</a></div>'),
         ("再上一次第 1 課", f"再上一次第 {n} 課"),
-        ('<div class="pochita-bubble">嚕嚕嚕！</div>', f'<div class="pochita-bubble">{TEAM["buddy"]["cheer"]}</div>'),
-        ('<img src="images/makima.webp" alt="瑪奇瑪老師" width="287" height="512">', img_tag("teacher")),
-        ('<img src="images/pochita.webp" alt="波奇塔" width="444" height="512">', img_tag("buddy")),
+        ('<div class="pochita-bubble">嚕嚕嚕！</div>', f'<div class="pochita-bubble">{cfg["buddy"]["cheer"]}</div>'),
+        ('<img src="images/makima.webp" alt="瑪奇瑪老師" width="287" height="512">', img_tag("teacher", cfg)),
+        ('<img src="images/pochita.webp" alt="波奇塔" width="444" height="512">', img_tag("buddy", cfg)),
         ('src="images/', 'src="../images/'),
     ]
     for a, b in reps:
         assert a in body, "missing in body.html: " + a[:60]
         body = body.replace(a, b)
-    body = body.replace("瑪奇瑪老師", tname).replace("瑪奇瑪", tname).replace("波奇塔", TEAM["buddy"]["name"])
+    body = body.replace("瑪奇瑪老師", tname).replace("瑪奇瑪", tname).replace("波奇塔", cfg["buddy"]["name"])
     # worksheet link on the welcome screen too
     body = body.replace('<p class="dad-note">給爸爸：這一課',
                         f'<p class="dad-note"><a href="../lesson{n:02d}_作業.pdf" download>📄 第 {n} 課作業單</a>　<a href="../lesson{n:02d}_教案.pdf" target="_blank" rel="noopener">📘 教案</a></p>\n        <p class="dad-note">給爸爸：這一課', 1)
     return body
 
 
-def extra_css():
-    t, b = TEAM["teacher"], TEAM["buddy"]; c = t["card"]
+def extra_css(cfg):
+    t, b = cfg["teacher"], cfg["buddy"]; c = t["card"]
     return f"""
 /* ===== lesson 2-4 overrides: original mascots ===== */
 .makima-holder {{ aspect-ratio: {t['w']} / {t['h']}; }}
@@ -278,7 +282,7 @@ def build(n):
     app_src = (ENG / "app.js").read_text(encoding="utf-8")
     app = patch_app(app_src, cfg)
     body = patch_body((ENG / "body.html").read_text(encoding="utf-8"), cfg)
-    css = (ENG / "style.css").read_text(encoding="utf-8") + extra_css()
+    css = (ENG / "style.css").read_text(encoding="utf-8") + extra_css(cfg)
     lines = all_lines(cfg, app)
     out = REPO / f"lesson{n:02d}"; adir = out / "audio"
     asyncio.run(gen_audio(lines, adir))

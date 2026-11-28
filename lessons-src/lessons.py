@@ -48,28 +48,33 @@ QUIZ_WORDS = {
 }
 PAIRS = {"bo": "po", "po": "bo", "de": "te", "te": "de", "ne": "le", "le": "ne", "mo": "ne", "fo": "bo", "ge": "de"}
 
-TEAM = dict(
+TEAM_CSM = dict(
+    teacher=dict(img="makima.webp", name="瑪奇瑪老師", w=287, h=512, card=dict(left="10%", top="42%", width="30%", height="11%")),
+    buddy=dict(img="pochita.webp", name="波奇塔", w=444, h=512, cheer="嚕嚕嚕！"),
+)
+TEAM_ADV = dict(
     teacher=dict(img="captain.webp", name="小勇隊長", w=286, h=512, card=dict(left="4%", top="41%", width="43%", height="18%")),
     buddy=dict(img="shanshan.webp", name="閃閃", w=504, h=512, cheer="閃閃閃！"),
 )
+TEAM = TEAM_ADV  # default for lessons 3–4
 
 LESSONS = {
     2: dict(
-        keys=["fo", "de", "te"], title="ㄈ　ㄉ　ㄊ", theme="冒險隊",
-        welcome="嗨，阿豆！今天是第二課，我們要認識ㄈ、ㄉ、ㄊ。新朋友小勇隊長和閃閃來陪你冒險囉！先玩暖身遊戲，把耳朵打開。",
-        listen_intro="暖身遊戲：聽了再動。小勇隊長會舉起注音卡，阿豆要先把話聽完，聽到開始，再做動作。",
+        keys=["fo", "de", "te"], title="ㄈ　ㄉ　ㄊ", theme="鏈鋸人", team=TEAM_CSM,
+        welcome="嗨，阿豆！今天是第二課，我們要認識ㄈ、ㄉ、ㄊ。瑪奇瑪老師和波奇塔又來陪你了。先玩暖身遊戲，把耳朵打開。",
+        listen_intro="暖身遊戲：聽了再動。瑪奇瑪老師會舉起注音卡，阿豆要先把話聽完，聽到開始，再做動作。",
         listen=[("張開手當飛機", "阿豆，聽到ㄈ就張開手當飛機。開始！", "wave", "fo"),
                 ("跺跺腳", "阿豆，聽到ㄉ就跺跺腳。開始！", "jump", "de"),
                 ("像兔子跳一下", "阿豆，聽到ㄊ就像兔子跳一下。開始！", "jump", "te")],
         learn_speak=["先來認識ㄈ。這是ㄈ，飛機的ㄈ，風箏的ㄈ。", "再來認識ㄉ。這是ㄉ，弟弟的ㄉ，蛋的ㄉ。", "最後是ㄊ。這是ㄊ，兔子的ㄊ，糖果的ㄊ。"],
         learn_all="阿豆，三個符號都在這裡。點一點，再聽一次。",
-        brk="阿豆、閃閃，站起來動一動！像飛機飛一圈，像兔子跳三下，然後坐好。",
-        quiz_intro="現在小勇隊長要出題了。仔細聽，再點出正確的注音。",
-        end="阿豆好棒！閃閃也好開心。今天我們認識了ㄈ、ㄉ、ㄊ。記得跟爸爸一起寫作業單喔。",
+        brk="阿豆、波奇塔，站起來動一動！像飛機飛一圈，像兔子跳三下，然後坐好。",
+        quiz_intro="現在瑪奇瑪老師要出題了。仔細聽，再點出正確的注音。",
+        end="阿豆好棒！波奇塔也好開心。今天我們認識了ㄈ、ㄉ、ㄊ。記得跟爸爸一起寫作業單喔。",
         next_keys=["ne", "le", "ge"], next_text="下一課預告：ㄋ　ㄌ　ㄍ", quiz_per=2,
     ),
     3: dict(
-        keys=["ne", "le", "ge"], title="ㄋ　ㄌ　ㄍ", theme="冒險隊",
+        keys=["ne", "le", "ge"], title="ㄋ　ㄌ　ㄍ", theme="冒險隊", team=TEAM_ADV,
         welcome="嗨，阿豆！歡迎回到冒險隊！小勇隊長和閃閃又來了。今天第三課，我們要找到ㄋ、ㄌ、ㄍ三個注音寶物。先玩暖身遊戲！",
         listen_intro="暖身遊戲：聽了再動。小勇隊長會舉起注音卡，阿豆要先把話聽完，聽到開始，再做動作。",
         listen=[("摸摸肚子", "阿豆，聽到ㄋ就摸摸肚子。開始！", "idle", "ne"),
@@ -83,7 +88,7 @@ LESSONS = {
         next_keys=["bo", "fo", "ne"], next_text="下一課：複習大冒險 ㄅ～ㄍ", quiz_per=2,
     ),
     4: dict(
-        keys=["bo", "po", "mo", "fo", "de", "te", "ne", "le", "ge"], title="複習 ㄅ～ㄍ", theme="冒險隊",
+        keys=["bo", "po", "mo", "fo", "de", "te", "ne", "le", "ge"], title="複習 ㄅ～ㄍ", theme="冒險隊", team=TEAM_ADV,
         groups=[["bo", "po", "mo"], ["fo", "de", "te"], ["ne", "le", "ge"]],
         welcome="嗨，阿豆！今天是複習大冒險。我們學過的九個注音：ㄅ、ㄆ、ㄇ、ㄈ、ㄉ、ㄊ、ㄋ、ㄌ、ㄍ，都躲起來了，跟小勇隊長和閃閃一起把它們找回來！",
         listen_intro="暖身遊戲：聽了再動。小勇隊長會舉起注音卡，阿豆要先把話聽完，聽到開始，再做動作。",
