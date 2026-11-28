@@ -14,7 +14,10 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent
 REPO = SRC.parent
 ENG = SRC / "engine"
-FONT = Path("/workspace/zhuyin/fonts/TW-Kai.ttf")
+# Same Noto Sans CJK TC Regular+Bold setup as lesson 1 (family "LessonTC").
+NOTO_REG = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
+NOTO_BOLD = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc")
+NOTO_TC_INDEX = 3  # Noto Sans CJK TC inside the official TTC
 VOICE, RATE, PITCH = "zh-TW-HsiaoChenNeural", "-10%", "+5Hz"
 sys.path.insert(0, str(SRC))
 from lessons import SYM, QUIZ_WORDS, PAIRS, TEAM, LESSONS, NUM_ZH, CAPSULE  # noqa: E402
@@ -22,6 +25,14 @@ import partner_js as PJ  # noqa: E402
 
 def lesson_team(C):
     return C.get("team") or TEAM
+
+
+def _swap_cast_names(text, cfg):
+    """Replace lesson-1 names without doubling 老師 when the teacher is already 瑪奇瑪老師."""
+    text = text.replace("瑪奇瑪老師", "<<<TEACHER>>>").replace("瑪奇瑪", "<<<TEACHER>>>").replace("波奇塔", "<<<BUDDY>>>")
+    return text.replace("<<<TEACHER>>>", cfg["teacher"]["name"]).replace("<<<BUDDY>>>", cfg["buddy"]["name"])
+
+
 
 
 STROKES = json.loads((SRC / "data" / "strokes.json").read_text(encoding="utf-8"))
@@ -209,7 +220,7 @@ def patch_app(app, cfg):
         for a, b in hooks:
             assert a in app, "partner hook missing: " + a[:60]
             app = app.replace(a, b, 1)
-    app = app.replace("瑪奇瑪老師", cfg["teacher"]["name"]).replace("瑪奇瑪", cfg["teacher"]["name"]).replace("波奇塔", cfg["buddy"]["name"])
+    app = _swap_cast_names(app, cfg)
     # welcome minis: tap to hear the isolated sound (the symbol itself)
     app = app.replace('    L.learnKeys.forEach(buildLearnScreen);',
                       '    $$("#welcomeGlyphs .mini").forEach(function (m, i) { m.style.cursor = "pointer"; m.addEventListener("click", function () { unlockAudio(); speak(SYMBOLS[KEYS[i]].ch); }); });\n    L.learnKeys.forEach(buildLearnScreen);', 1)
@@ -269,7 +280,7 @@ def patch_body(body, cfg):
             continue
         assert a in body, "missing in body.html: " + a[:60]
         body = body.replace(a, b)
-    body = body.replace("瑪奇瑪老師", tname).replace("瑪奇瑪", tname).replace("波奇塔", cfg["buddy"]["name"])
+    body = _swap_cast_names(body, cfg)
     # worksheet link on the welcome screen too
     body = body.replace('<p class="dad-note">給爸爸：這一課',
                         f'<p class="dad-note"><a href="../lesson{n:02d}_作業.pdf" download>📄 第 {n} 課作業單</a>　<a href="../lesson{n:02d}_教案.pdf" target="_blank" rel="noopener">📘 教案</a></p>\n        <p class="dad-note">給爸爸：這一課', 1)
@@ -351,15 +362,29 @@ def _base_css(cfg):
 """
 
 
-def font_css(text):
+def _subset_woff(font_path, text, font_number=None):
     with tempfile.TemporaryDirectory() as td:
         tf = Path(td) / "t.txt"; tf.write_text(text, encoding="utf-8")
         out = Path(td) / "f.woff"
-        subprocess.run(["pyftsubset", str(FONT), f"--text-file={tf}", "--flavor=woff", f"--output-file={out}",
-                        "--layout-features=*", "--no-hinting"], check=True)
-        b64 = base64.b64encode(out.read_bytes()).decode()
-    return ('@font-face {\n  font-family: "LessonTC";\n  src: url("data:font/woff;base64,' + b64 +
-            '") format("woff");\n  font-display: swap;\n}\n')
+        cmd = ["pyftsubset", str(font_path), f"--text-file={tf}", "--flavor=woff", f"--output-file={out}",
+               "--layout-features=*", "--no-hinting"]
+        if font_number is not None:
+            cmd.append(f"--font-number={font_number}")
+        subprocess.run(cmd, check=True)
+        return base64.b64encode(out.read_bytes()).decode()
+
+
+def font_css(text):
+    """Embed Noto Sans CJK TC Regular (400) and Bold (700), matching lesson 1."""
+    faces = []
+    for path, weight in ((NOTO_REG, 400), (NOTO_BOLD, 700)):
+        b64 = _subset_woff(path, text, NOTO_TC_INDEX)
+        faces.append(
+            '@font-face {\n  font-family: "LessonTC";\n  src: url("data:font/woff;base64,'
+            + b64 + '") format("woff");\n  font-weight: ' + str(weight)
+            + ';\n  font-style: normal;\n  font-display: swap;\n}\n'
+        )
+    return "".join(faces)
 
 
 HEAD = """<!DOCTYPE html>
