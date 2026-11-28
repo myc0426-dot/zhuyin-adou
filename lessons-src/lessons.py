@@ -52,11 +52,20 @@ TEAM_CSM = dict(
     teacher=dict(img="makima.webp", name="瑪奇瑪老師", w=287, h=512, card=dict(left="10%", top="42%", width="30%", height="11%")),
     buddy=dict(img="pochita.webp", name="波奇塔", w=444, h=512, cheer="嚕嚕嚕！"),
 )
-TEAM_ADV = dict(
-    teacher=dict(img="captain.webp", name="小勇隊長", w=286, h=512, card=dict(left="4%", top="41%", width="43%", height="18%")),
-    buddy=dict(img="shanshan.webp", name="閃閃", w=504, h=512, cheer="閃閃閃！"),
+# lessons 3-4: original "adventurer 阿豆 collects partners" theme (no third-party characters)
+TEAM_TRAIN = dict(
+    teacher=dict(img="trainer_card.webp", name="阿豆", w=278, h=512,
+                 card=dict(left="7%", top="41.3%", width="35%", height="14%", rotate="-5.5deg")),
+    buddy=dict(img="p_dian.webp", name="夥伴", w=382, h=420, cheer="加油！"),
+    avatar=dict(img="trainer_wave.webp", w=293, h=512),
 )
-TEAM = TEAM_ADV  # default for lessons 3–4
+CAPSULE = dict(img="capsule.webp", w=162, h=256)
+PARTNER_ALL = [
+    dict(key="dian", name="電電球", img="p_dian.webp", w=382, h=420, cry="嗶啵嗶啵！", color="#F0B429"),
+    dict(key="jiu", name="啾啾雲", img="p_jiu.webp", w=433, h=420, cry="啾啾啾！", color="#5AA9E6"),
+    dict(key="ye", name="葉葉蝟", img="p_ye.webp", w=366, h=420, cry="沙沙沙！", color="#3EA36A"),
+]
+TEAM = TEAM_TRAIN  # default for lessons 3–4
 
 LESSONS = {
     2: dict(
@@ -74,24 +83,26 @@ LESSONS = {
         next_keys=["ne", "le", "ge"], next_text="下一課預告：ㄋ　ㄌ　ㄍ", quiz_per=2,
     ),
     3: dict(
-        keys=["ne", "le", "ge"], title="ㄋ　ㄌ　ㄍ", theme="冒險隊", team=TEAM_ADV,
-        welcome="嗨，阿豆！歡迎回到冒險隊！小勇隊長和閃閃又來了。今天第三課，我們要找到ㄋ、ㄌ、ㄍ三個注音寶物。先玩暖身遊戲！",
-        listen_intro="暖身遊戲：聽了再動。小勇隊長會舉起注音卡，阿豆要先把話聽完，聽到開始，再做動作。",
+        keys=["ne", "le", "ge"], title="ㄋ　ㄌ　ㄍ", theme="冒險家", team=TEAM_TRAIN, mode="capture",
+        partners=[dict(PARTNER_ALL[0], sym="ne"), dict(PARTNER_ALL[1], sym="le"), dict(PARTNER_ALL[2], sym="ge")],
+        welcome="嗨，阿豆！今天是第三課，你是小小冒險家！只要答對注音，就能收服夥伴。我們要認識ㄋ、ㄌ、ㄍ。先玩暖身遊戲！",
+        listen_intro="暖身遊戲：聽了再動。冒險卡會亮出注音，阿豆要先把話聽完，聽到開始，再做動作。",
         listen=[("摸摸肚子", "阿豆，聽到ㄋ就摸摸肚子。開始！", "idle", "ne"),
                 ("學老虎吼一聲", "阿豆，聽到ㄌ就學老虎，舉起爪子吼一聲。開始！", "wave", "le"),
                 ("學狗狗汪汪叫", "阿豆，聽到ㄍ就學狗狗汪汪叫。開始！", "jump", "ge")],
-        learn_speak=["第一個寶物是ㄋ。這是ㄋ，牛奶的ㄋ，奶奶的ㄋ。", "第二個寶物是ㄌ。這是ㄌ，老虎的ㄌ，樂高的ㄌ。", "第三個寶物是ㄍ。這是ㄍ，哥哥的ㄍ，狗狗的ㄍ。"],
-        learn_all="阿豆，三個寶物都找到了。點一點，再聽一次。",
-        brk="冒險隊員站起來！跟閃閃一起跳三下，轉一圈，然後坐好。",
-        quiz_intro="寶物考驗開始！仔細聽，再點出正確的注音。",
-        end="阿豆好厲害！冒險隊找到了ㄋ、ㄌ、ㄍ三個寶物。閃閃也好開心。記得跟爸爸一起寫作業單喔。",
+        learn_speak=["第一個注音是ㄋ。這是ㄋ，牛奶的ㄋ，奶奶的ㄋ。", "第二個注音是ㄌ。這是ㄌ，老虎的ㄌ，樂高的ㄌ。", "第三個注音是ㄍ。這是ㄍ，哥哥的ㄍ，狗狗的ㄍ。"],
+        learn_all="阿豆，三個注音都在這裡。點一點，再聽一次。",
+        brk="小小冒險家，站起來動一動！跳三下，轉一圈，然後坐好。",
+        quiz_intro="夥伴們躲起來了！答對注音，就能收服它們。仔細聽，再點出正確的注音。",
+        end="阿豆好厲害！今天收服了電電球、啾啾雲和葉葉蝟三個夥伴。記得跟爸爸一起寫作業單喔。",
         next_keys=["bo", "fo", "ne"], next_text="下一課：複習大冒險 ㄅ～ㄍ", quiz_per=2,
     ),
     4: dict(
-        keys=["bo", "po", "mo", "fo", "de", "te", "ne", "le", "ge"], title="複習 ㄅ～ㄍ", theme="冒險隊", team=TEAM_ADV,
+        keys=["bo", "po", "mo", "fo", "de", "te", "ne", "le", "ge"], title="複習 ㄅ～ㄍ", theme="冒險家", team=TEAM_TRAIN, mode="callout",
+        partners=[dict(PARTNER_ALL[0], group=0), dict(PARTNER_ALL[1], group=1), dict(PARTNER_ALL[2], group=2)],
         groups=[["bo", "po", "mo"], ["fo", "de", "te"], ["ne", "le", "ge"]],
-        welcome="嗨，阿豆！今天是複習大冒險。我們學過的九個注音：ㄅ、ㄆ、ㄇ、ㄈ、ㄉ、ㄊ、ㄋ、ㄌ、ㄍ，都躲起來了，跟小勇隊長和閃閃一起把它們找回來！",
-        listen_intro="暖身遊戲：聽了再動。小勇隊長會舉起注音卡，阿豆要先把話聽完，聽到開始，再做動作。",
+        welcome="嗨，阿豆！今天是複習大冒險。九個注音：ㄅ、ㄆ、ㄇ、ㄈ、ㄉ、ㄊ、ㄋ、ㄌ、ㄍ。每複習完一關，夥伴就會出來幫忙！",
+        listen_intro="暖身遊戲：聽了再動。冒險卡會亮出注音，阿豆要先把話聽完，聽到開始，再做動作。",
         listen=[("拍拍手", "阿豆，聽到ㄅ就拍拍手。開始！", "wave", "bo"),
                 ("摸摸頭", "阿豆，聽到ㄆ就摸摸頭。開始！", "idle", "po"),
                 ("跺跺腳", "阿豆，聽到ㄉ就跺跺腳。開始！", "jump", "de"),
@@ -100,10 +111,10 @@ LESSONS = {
                      "第二關，複習ㄈ、ㄉ、ㄊ。ㄈ是牙齒輕輕碰嘴唇，ㄉ和ㄊ是舌頭碰牙齒後面。點一點，聽一聽。",
                      "第三關，複習ㄋ、ㄌ、ㄍ。點一點，聽一聽。"],
         group_title=["複習 ㄅㄆㄇ", "複習 ㄈㄉㄊ", "複習 ㄋㄌㄍ"],
-        learn_all="九個注音寶物都在這裡！阿豆點一點，每一個都念一次。",
-        brk="冒險隊員站起來！跟閃閃一起跳三下，轉一圈，然後坐好。",
-        quiz_intro="複習大考驗！仔細聽，再點出正確的注音。",
-        end="阿豆好棒！九個注音寶物全部找回來了！小勇隊長頒給你一顆大星星。記得跟爸爸一起寫作業單喔。",
+        learn_all="九個注音都在這裡！阿豆點一點，每一個都念一次。",
+        brk="小小冒險家，站起來動一動！跳三下，轉一圈，然後坐好。",
+        quiz_intro="複習大考驗！夥伴們都來幫忙。仔細聽，再點出正確的注音。",
+        end="阿豆好棒！九個注音全部複習完了！電電球、啾啾雲和葉葉蝟都為你歡呼。記得跟爸爸一起寫作業單喔。",
         next_keys=["ke", "he", "ji"], next_text="下一課預告：ㄎ　ㄏ　ㄐ", quiz_per=1,
     ),
 }

@@ -17,7 +17,8 @@ ENG = SRC / "engine"
 FONT = Path("/workspace/zhuyin/fonts/TW-Kai.ttf")
 VOICE, RATE, PITCH = "zh-TW-HsiaoChenNeural", "-10%", "+5Hz"
 sys.path.insert(0, str(SRC))
-from lessons import SYM, QUIZ_WORDS, PAIRS, TEAM, LESSONS, NUM_ZH  # noqa: E402
+from lessons import SYM, QUIZ_WORDS, PAIRS, TEAM, LESSONS, NUM_ZH, CAPSULE  # noqa: E402
+import partner_js as PJ  # noqa: E402
 
 def lesson_team(C):
     return C.get("team") or TEAM
@@ -65,9 +66,20 @@ def build_config(n):
         quiz.append(dict(ans=k, say=f"{ch}，{w0}的{ch}。", label=ch))
         for w in ws:
             quiz.append(dict(ans=k, say=f"{w}。是哪一個音開頭呢？", label=w))
-    return dict(n=n, keys=keys, learnKeys=learn_keys, groups=C.get("groups") or [], pages=pages, symbols=symbols,
-                listen=listen, quiz=quiz, quizPer=C["quiz_per"], pairs={k: PAIRS.get(k) for k in keys},
-                next=C["next_keys"], teacher=lesson_team(C)["teacher"], buddy=lesson_team(C)["buddy"])
+    cfg = dict(n=n, keys=keys, learnKeys=learn_keys, groups=C.get("groups") or [], pages=pages, symbols=symbols,
+               listen=listen, quiz=quiz, quizPer=C["quiz_per"], pairs={k: PAIRS.get(k) for k in keys},
+               next=C["next_keys"], teacher=lesson_team(C)["teacher"], buddy=lesson_team(C)["buddy"])
+    if C.get("partners"):
+        ords = ["第一", "第二", "第三"]
+        ps = []
+        for i, p in enumerate(C["partners"]):
+            q = dict(p)
+            q["appear"] = f"哇！{p['name']}出現了！阿豆，把它收服吧！"
+            q["joined"] = f"{p['name']}成為阿豆的夥伴了！"
+            q["help"] = f"{ords[i]}關完成！{p['name']}出來幫阿豆加油！"
+            ps.append(q)
+        cfg.update(partners=ps, mode=C["mode"], capsule=CAPSULE, avatar=lesson_team(C)["avatar"])
+    return cfg
 
 
 def engine_fixed_lines(app_src):
@@ -90,6 +102,8 @@ def all_lines(cfg, app_src):
         L.add(r["say"])
     for q in cfg["quiz"]:
         L.add(q["say"]); L.add(RETRY + q["say"])
+    for p in cfg.get("partners", []):
+        L |= {p["appear"], p["joined"], p["help"], p["cry"]}
     return sorted(L)
 
 
@@ -177,6 +191,24 @@ def patch_app(app, cfg):
     for a, b in reps:
         assert a in app, "missing in app.js: " + a[:60]
         app = app.replace(a, b)
+    PT = bool(cfg.get("partners"))
+    if PT:
+        app = app.replace("跟阿豆和波奇塔一起跳", "跟阿豆一起跳").replace("阿豆、波奇塔", "阿豆")
+        hooks = [
+            ("          setTimeout(function () {\n            if (quizI < quiz.length - 1) {",
+             "          setTimeout(function () { quizAfterCorrect(q, function () {\n            if (quizI < quiz.length - 1) {"),
+            ('              speak("都完成了，阿豆好棒！可以看筆順了。");\n            }\n          }, 500);',
+             '              speak("都完成了，阿豆好棒！可以看筆順了。");\n            }\n          }); }, 500);'),
+            ("        speak(S2.say);\n        const scr",
+             "        markTap(container, b.getAttribute(\"data-k\"));\n        speak(S2.say, { onend: function () { onGroupTap(container); } });\n        const scr"),
+            ("    startConfetti();\n    setAdouPose($(\"#adouEnd\"), \"jump\");",
+             "    endPartners();\n    startConfetti();\n    setAdouPose($(\"#adouEnd\"), \"jump\");"),
+            ("    L.learnKeys.forEach(buildLearnScreen);", "    buildBar();\n    L.learnKeys.forEach(buildLearnScreen);"),
+            ("  /* ---------- init ---------- */", PJ.JS + "\n  /* ---------- init ---------- */"),
+        ]
+        for a, b in hooks:
+            assert a in app, "partner hook missing: " + a[:60]
+            app = app.replace(a, b, 1)
     app = app.replace("瑪奇瑪老師", cfg["teacher"]["name"]).replace("瑪奇瑪", cfg["teacher"]["name"]).replace("波奇塔", cfg["buddy"]["name"])
     # welcome minis: tap to hear the isolated sound (the symbol itself)
     app = app.replace('    L.learnKeys.forEach(buildLearnScreen);',
@@ -197,7 +229,7 @@ def patch_body(body, cfg):
         for i, g in enumerate(C["groups"]):
             learn.append(f'    <section class="screen" id="sc-learn-g{i}" data-title="{C["group_title"][i]}">\n'
                          f'      <h2>{C["group_title"][i]}</h2>\n'
-                         f'      <p class="lead">點一點符號，{tname}會把它舉起來，再一起念一次。</p>\n'
+                         f'      <p class="lead">' + ("點一點每個符號，聽一聽。三個都點過，夥伴就會出來幫忙！" if cfg.get("partners") else f"點一點符號，{tname}會把它舉起來，再一起念一次。") + '</p>\n'
                          f'      <div class="makima-holder" id="makimaG{i}">{img_tag("teacher", cfg)}<span class="makima-card-glyph"></span></div>\n'
                          f'      <div class="sym-grid" id="grp{i}"></div>\n    </section>')
         learn_html = "\n".join(learn)
@@ -207,6 +239,9 @@ def patch_body(body, cfg):
     assert old_learn
     body = body[:old_learn.start()] + learn_html + body[old_learn.end():]
     nq = len(keys) * C["quiz_per"]
+    PT = bool(cfg.get("partners"))
+    if PT:
+        body = partner_body(body, cfg)
     reps = [
         ('<small>第 1 課　ㄅ　ㄆ　ㄇ</small>', f'<small>第 {n} 課　{C["title"]}</small>'),
         ('<div class="hud">', '<div class="hud">\n      <a class="home-link" href="../" title="回到選課">🏠 選課</a>'),
@@ -230,6 +265,8 @@ def patch_body(body, cfg):
         ('src="images/', 'src="../images/'),
     ]
     for a, b in reps:
+        if PT and a in ('<div class="pochita-bubble">嚕嚕嚕！</div>', '<img src="images/pochita.webp" alt="波奇塔" width="444" height="512">'):
+            continue
         assert a in body, "missing in body.html: " + a[:60]
         body = body.replace(a, b)
     body = body.replace("瑪奇瑪老師", tname).replace("瑪奇瑪", tname).replace("波奇塔", cfg["buddy"]["name"])
@@ -239,7 +276,67 @@ def patch_body(body, cfg):
     return body
 
 
+def partner_imgs(cfg, cls="", silhouette=False):
+    return "".join(f'<img src="../images/{p["img"]}" alt="{p["name"]}" data-k="{p["key"]}" class="{cls}{" sil" if silhouette else ""}" '
+                   f'width="{p["w"]}" height="{p["h"]}">' for p in cfg["partners"])
+
+
+def partner_body(body, cfg):
+    """Swap the Chainsaw-Man cast of the lesson-1 body for the adventurer-阿豆 / partner cast."""
+    av, cap, mode = cfg["avatar"], cfg["capsule"], cfg["mode"]
+    avatar_img = f'<img src="../images/{av["img"]}" alt="阿豆" width="{av["w"]}" height="{av["h"]}">'
+    def sub(pat, repl, flags=re.S):
+        nonlocal body
+        new, k = re.subn(pat, lambda m: repl, body, count=1, flags=flags)
+        assert k == 1, "partner_body: no match " + pat[:50]
+        body = new
+    # welcome: trainer-with-card + (silhouette) partners
+    a = body.index('<div class="welcome-cast">'); b = body.index('<h2>嗨，阿豆！準備好了嗎？</h2>')
+    body = body[:a] + ('<div class="welcome-cast">\n'
+        '          <div class="makima-holder makima-sm" id="makimaWelcome">\n'
+        '            <img src="images/makima.webp" alt="瑪奇瑪老師" width="287" height="512">\n'
+        '            <span class="makima-card-glyph" style="color:#E85D4C">ㄅ</span>\n'
+        '          </div>\n'
+        f'          <div class="cre-row bobbing" id="partnersWelcome">{partner_imgs(cfg, silhouette=True)}</div>\n'
+        '        </div>\n        ') + body[b:]
+    # listen: only the trainer holding the card (no second 阿豆)
+    sub(r'\s*<div class="adou-wrap">\s*<div class="adou adou-pic idle" id="adouListen">.*?</div>\s*</div>', "")
+    # break: 阿豆 + capsule (lesson 3) or the three partners (lesson 4)
+    brk = (f'<img class="capsule-pic" src="../images/{cap["img"]}" alt="收服膠囊" width="{cap["w"]}" height="{cap["h"]}">'
+           if mode == "capture" else partner_imgs(cfg))
+    sub(r'<div class="mascot-pic idle" id="pochitaBreak">.*?</div>', f'<div class="cre-row bobbing" id="partnersBreak">{brk}</div>')
+    # end
+    sub(r'<div class="mascot-pic idle jump" id="pochitaEnd">\s*<img[^>]*>\s*<div class="pochita-bubble">[^<]*</div>\s*</div>',
+        f'<div class="cre-row bobbing" id="partnersEnd">{partner_imgs(cfg, silhouette=True)}</div>')
+    body = body.replace('<div class="star-total" id="endStars">今天得到 0 顆星星</div>',
+                        '<div class="star-total" id="endStars">今天得到 0 顆星星</div>\n        <p class="lead" id="endCount"></p>', 1)
+    body = body.replace('id="pochitaEnd"', 'id="partnersEnd"')
+    # quiz pop-up mascot -> capture overlay
+    sub(r'<div class="pochita-pop hidden" id="pochitaPop"[^>]*>\s*<img[^>]*>\s*<div class="pochita-bubble">[^<]*</div>\s*</div>\n',
+        PJ.OVERLAY_HTML.replace("{CAPS}", cap["img"]))
+    # adou slots (wood / break / end) use the no-card wave pose
+    body = body.replace('<img src="images/adou.webp" alt="阿豆" width="221" height="512">', avatar_img)
+    # partner bar under the header
+    body = body.replace("  <main>\n", PJ.BAR_HTML + "  <main>\n", 1)
+    lead = ("答對注音，就能收服夥伴！" if mode == "capture" else "每複習完一關，夥伴就會出來幫忙！")
+    for a_, b_ in [("瑪奇瑪老師會出示注音，答對了波奇塔會來慶祝。<br>", lead + "<br>"),
+                   ("瑪奇瑪老師會出示注音。先把話聽完", "冒險卡會亮出注音。先把話聽完"),
+                   ("跟著阿豆和波奇塔：", "跟著阿豆：")]:
+        assert a_ in body, "partner_body text: " + a_
+        body = body.replace(a_, b_)
+    return body
+
+
 def extra_css(cfg):
+    base = _base_css(cfg)
+    if not cfg.get("partners"):
+        return base
+    c = cfg["teacher"]["card"]
+    return base + PJ.CSS.replace("{AW}", str(cfg["avatar"]["w"])).replace("{AH}", str(cfg["avatar"]["h"])) + (
+        f".makima-card-glyph {{ transform: rotate({c.get('rotate', '0deg')}); font-size: 12cqh; }}\n")
+
+
+def _base_css(cfg):
     t, b = cfg["teacher"], cfg["buddy"]; c = t["card"]
     return f"""
 /* ===== lesson 2-4 overrides: original mascots ===== */
@@ -289,9 +386,14 @@ def build(n):
     amap = {t: f"audio/{line_id(t)}.mp3" for t in lines}
     (adir / "manifest.json").write_text(json.dumps({"voice": VOICE, "rate": RATE, "pitch": PITCH,
         "lines": {line_id(t): t for t in lines}}, ensure_ascii=False, indent=1), encoding="utf-8")
+    if cfg.get("partners"):  # drop mp3s of the previous (old-theme) lines
+        keep = {line_id(t) + ".mp3" for t in lines}
+        for f in adir.glob("*.mp3"):
+            if f.name not in keep:
+                f.unlink()
     mapjs = "window.ZHUYIN_AUDIO_MAP = " + json.dumps(amap, ensure_ascii=False) + ";\n"
     (adir / "map.js").write_text(mapjs, encoding="utf-8")
-    need = set(cfg["keys"]) | set(cfg["next"])
+    need = list(dict.fromkeys(list(cfg["keys"]) + list(cfg["next"])))
     zh = {"vb": STROKES["vb"], "glyphs": {k: {"ch": STROKES["glyphs"][k]["ch"], "d": STROKES["glyphs"][k]["d"]} for k in need},
           "strokes": {s: STROKES["strokes"][s] for k in cfg["keys"] for s in STROKES["glyphs"][k]["strokes"]}}
     data_js = "const ZH = " + json.dumps(zh, ensure_ascii=False) + ";\nwindow.LESSON = " + json.dumps(cfg, ensure_ascii=False) + ";\n"
