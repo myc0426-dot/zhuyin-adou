@@ -1,0 +1,218 @@
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true" id="headerBean">
+        <img src="images/adou.webp" alt="" width="42" height="42">
+      </div>
+      <h1>阿豆的注音課 <small>第 1 課　ㄅ　ㄆ　ㄇ</small></h1>
+    </div>
+    <div class="progress">
+      <div class="progress-label" id="progressLabel">準備開始</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="hud">
+      <div class="star-hud" title="星星">⭐ <span id="starCount">0</span></div>
+      <div class="timer-hud hidden" id="timerHud">⏱ <span id="timerText">20:00</span></div>
+      <button type="button" class="timer-toggle" id="timerToggle" title="給爸爸的 20 分鐘計時">顯示計時</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 歡迎 -->
+    <section class="screen active" id="sc-welcome" data-title="歡迎">
+      <div class="welcome-hero">
+        <div class="welcome-cast">
+          <div class="makima-holder makima-sm" id="makimaWelcome">
+            <img src="images/makima.webp" alt="瑪奇瑪老師" width="287" height="512">
+            <span class="makima-card-glyph" style="color:#E85D4C">ㄅ</span>
+          </div>
+          <div class="adou-wrap">
+            <div class="adou adou-pic idle" id="adouWelcome">
+              <img src="images/adou.webp" alt="阿豆" width="221" height="512">
+            </div>
+          </div>
+          <div class="mascot-pic idle" id="pochitaWelcome">
+            <img src="images/pochita.webp" alt="波奇塔" width="444" height="512">
+          </div>
+        </div>
+        <h2>嗨，阿豆！準備好了嗎？</h2>
+        <p class="lead">今天是第 1 課，我們要認識三個注音好朋友：</p>
+        <div class="symbols-inline" id="welcomeGlyphs"></div>
+        <p class="lead">瑪奇瑪老師會出示注音，答對了波奇塔會來慶祝。<br>先來玩暖身遊戲，讓耳朵打開。大約 20 分鐘，爸爸會陪你一起按。</p>
+        <label class="check"><input type="checkbox" id="optTimer"> 幫爸爸顯示 20 分鐘計時</label>
+        <div style="margin-top:16px">
+          <button type="button" class="primary big" id="btnStart">準備好了，開始！</button>
+        </div>
+        <p class="dad-note">給爸爸：這一課的聲音是預先錄好的台灣中文（HsiaoChen）。每個步驟都可以按 🔊 再聽一次。如果單獨的注音還有一點點不準，請爸爸跟著念，沒關係。</p>
+      </div>
+    </section>
+
+    <!-- 聽了再動 -->
+    <section class="screen" id="sc-listen" data-title="聽了再動">
+      <h2>暖身遊戲 1：聽了再動</h2>
+      <p class="lead">瑪奇瑪老師會出示注音。先把話聽完，聽到「開始」再做動作。</p>
+      <div class="stage">
+        <div class="round-pills" id="listenPills"></div>
+        <div class="cast-row">
+          <div class="makima-holder" id="makimaListen">
+            <img src="images/makima.webp" alt="瑪奇瑪老師" width="287" height="512">
+            <span class="makima-card-glyph"></span>
+          </div>
+          <div class="adou-wrap">
+            <div class="adou adou-pic idle" id="adouListen">
+              <img src="images/adou.webp" alt="阿豆" width="221" height="512">
+            </div>
+          </div>
+        </div>
+        <div class="status" id="listenStatus">按「開始這一題」，先聽完再動。</div>
+        <div class="row">
+          <button type="button" class="ghost" id="btnListenStart">開始這一題</button>
+          <button type="button" class="primary" id="btnListenDone" disabled>我做好了</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 木頭人 -->
+    <section class="screen" id="sc-wood" data-title="木頭人">
+      <h2>暖身遊戲 2：1-2-3 木頭人</h2>
+      <p class="lead">阿豆會走動。聽到「木頭人」就要站住，再按下按鈕。</p>
+      <div class="stage">
+        <div class="round-pills" id="woodPills"></div>
+        <div class="playground" id="woodYard">
+          <div class="adou adou-pic idle" id="adouWood">
+            <img src="images/adou.webp" alt="阿豆" width="221" height="512">
+          </div>
+        </div>
+        <div class="cd-num hidden" id="woodCd"></div>
+        <div class="status" id="woodStatus">按「開始遊戲」，看著阿豆，準備站住！</div>
+        <div class="row">
+          <button type="button" class="ghost" id="btnWoodStart">開始遊戲</button>
+          <button type="button" class="primary" id="btnWoodFreeze" disabled>我站住了！</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 認識 ㄅㄆㄇ 個別 + 一起 -->
+    <section class="screen" id="sc-learn-bo" data-title="認識ㄅ"></section>
+    <section class="screen" id="sc-learn-po" data-title="認識ㄆ"></section>
+    <section class="screen" id="sc-learn-mo" data-title="認識ㄇ"></section>
+    <section class="screen" id="sc-learn-all" data-title="一起認一認">
+      <h2>一起點一點、念一念</h2>
+      <p class="lead">阿豆，三個符號都在這裡。點點看，瑪奇瑪老師會把符號舉起來。</p>
+      <div class="makima-holder" id="makimaAll">
+        <img src="images/makima.webp" alt="瑪奇瑪老師" width="287" height="512">
+        <span class="makima-card-glyph"></span>
+      </div>
+      <div class="sym-grid" id="allSyms"></div>
+    </section>
+
+    <!-- 動一動 -->
+    <section class="screen" id="sc-break" data-title="動一動">
+      <h2>動一動，休息一下</h2>
+      <p class="lead">跟著阿豆和波奇塔：跳三下，轉一圈，然後坐好。大約一分鐘。</p>
+      <div class="stage">
+        <div class="cast-row cast-break">
+          <div class="adou-wrap">
+            <div class="adou adou-pic idle" id="adouBreak">
+              <img src="images/adou.webp" alt="阿豆" width="221" height="512">
+            </div>
+          </div>
+          <div class="mascot-pic idle" id="pochitaBreak">
+            <img src="images/pochita.webp" alt="波奇塔" width="444" height="512">
+          </div>
+        </div>
+        <div class="timer-ring" id="breakRing">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="44" fill="none" stroke="#E6DCCE" stroke-width="8"/>
+            <circle cx="50" cy="50" r="44" fill="none" stroke="#E06A3A" stroke-width="8"
+              stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0" id="breakArc"/>
+          </svg>
+          <div class="sec" id="breakSec">60</div>
+        </div>
+        <div class="status" id="breakStatus">按「開始動一動」，跟阿豆一起跳！</div>
+        <div class="row">
+          <button type="button" class="primary" id="btnBreakStart">開始動一動</button>
+          <button type="button" class="ghost" id="btnBreakDone">我坐好了</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 聽音辨識 -->
+    <section class="screen" id="sc-quiz" data-title="聽音辨識">
+      <h2>聽一聽，選一選</h2>
+      <p class="lead">仔細聽，再點出正確的注音。共 6 題。點錯了沒關係，再聽一次。</p>
+      <div class="quiz-prompt-row">
+        <div class="makima-holder makima-sm" id="makimaQuiz">
+          <img src="images/makima.webp" alt="瑪奇瑪老師" width="287" height="512">
+          <span class="makima-card-glyph"></span>
+        </div>
+        <div class="status" id="quizPrompt">第 1 題／6 題</div>
+      </div>
+      <div class="choices" id="quizChoices"></div>
+      <div class="quiz-fb-row">
+        <div class="feedback" id="quizFb"></div>
+      </div>
+    </section>
+
+    <!-- 筆順 -->
+    <section class="screen" id="sc-stroke" data-title="筆順描寫">
+      <h2>看筆順，描一描</h2>
+      <p class="lead">先看箭頭怎麼寫，再用手指或滑鼠，沿著淡淡的字描一次。</p>
+      <div class="tabs" id="strokeTabs"></div>
+      <div class="stroke-layout">
+        <div class="stroke-panel">
+          <div class="stroke-stage" id="strokeStage"></div>
+          <div class="stroke-tips" id="strokeTips"></div>
+          <div class="panel-actions">
+            <button type="button" class="primary" id="btnReplayStroke">再看一次筆順</button>
+          </div>
+        </div>
+        <div class="trace-panel">
+          <canvas id="traceCanvas" width="680" height="680" aria-label="描寫練習格"></canvas>
+          <div class="panel-actions">
+            <button type="button" class="ghost" id="btnClearTrace">清掉重寫</button>
+            <button type="button" class="primary" id="btnTraceDone">寫好了</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 結尾 -->
+    <section class="screen" id="sc-end" data-title="下課">
+      <div class="celebrate">
+        <div class="cast-row cast-end">
+          <div class="adou-wrap">
+            <div class="adou adou-pic idle jump" id="adouEnd">
+              <img src="images/adou.webp" alt="阿豆" width="221" height="512">
+            </div>
+          </div>
+          <div class="mascot-pic idle jump" id="pochitaEnd">
+            <img src="images/pochita.webp" alt="波奇塔" width="444" height="512">
+            <div class="pochita-bubble">嚕嚕嚕！</div>
+          </div>
+        </div>
+        <h2>阿豆好棒！</h2>
+        <div class="star-total" id="endStars">今天得到 0 顆星星</div>
+        <p class="lead">我們今天認識了 ㄅ、ㄆ、ㄇ。再點一次，複習給耳朵聽。</p>
+        <div class="sym-grid" id="endSyms" style="max-width:640px"></div>
+        <p class="lead" style="margin-top:16px">下一課預告：ㄈ　ㄉ　ㄊ</p>
+        <div class="next-preview" id="nextPreview"></div>
+        <p class="lead">紙上的作業也很重要。請爸爸下載作業單，列印後讓阿豆用鉛筆慢慢描。</p>
+        <a class="hw-link" href="lesson01_作業.pdf" download>下載第 1 課作業單（PDF）</a>
+        <div><button type="button" class="ghost" id="btnRestart">再上一次第 1 課</button></div>
+        <p class="dad-note">給爸爸：上完如果覺得哪一段阿豆比較坐不住，跟我說，下一課再一起調整。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nav">
+    <button type="button" class="nav-btn" id="btnPrev">← 上一步</button>
+    <button type="button" class="speak-btn" id="btnSpeak">🔊 再聽一次</button>
+    <button type="button" class="nav-btn" id="btnNext">下一步 →</button>
+  </footer>
+</div>
+<div class="pochita-pop hidden" id="pochitaPop" aria-hidden="true">
+  <img src="images/pochita.webp" alt="波奇塔" width="444" height="512">
+  <div class="pochita-bubble">嚕嚕嚕！</div>
+</div>
+<canvas id="confetti"></canvas>

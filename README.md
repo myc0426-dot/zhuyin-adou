@@ -33,3 +33,17 @@ GitHub Pages 備用：https://myc0426-dot.github.io/zhuyin-adou/
 所有句子與單獨的 ㄅ ㄆ ㄇ 都預先用 `zh-TW-HsiaoChenNeural` 錄成 `audio/` 裡的 MP3。單獨的音是直接念注音符號本身，不用「玻、坡、摸」替代。若某個音檔載入失敗，網頁會退回瀏覽器內建語音。
 
 之後若要加課或改台詞，請編輯並執行 `audio/generate.py`，再執行 `pack.py` 重新打包 `index.html`。
+
+
+## 課程結構（2026-11 更新）
+- `/` 選課首頁（四張大卡片）
+- `/lesson01/` 第 1 課 ㄅㄆㄇ（原本的頁面，搬到子資料夾，用 `<base href="../">` 共用根目錄的 audio/ 與 images/）
+- `/lesson02/` 第 2 課 ㄈㄉㄊ、`/lesson03/` 第 3 課 ㄋㄌㄍ、`/lesson04/` 第 4 課 複習 ㄅ～ㄍ
+- 每課 PDF：`lessonNN_教案.pdf`、`lessonNN_作業.pdf`
+
+## 第 2 課以後怎麼產生
+- 內容：`lessons-src/lessons.py`（符號、口訣、例詞、遊戲台詞）
+- 引擎：`lessons-src/engine/`（第 1 課原始碼）＋ `lessons-src/build.py` 轉換成各課頁面
+- 筆順：`lessons-src/data/strokes.json`（教育部筆順學習網官方筆畫資料，換算成 200×200）
+- 語音：edge-tts zh-TW-HsiaoChenNeural（-10%、+5Hz），注音單音直接餵符號本身
+- 重建：`python3 lessons-src/build.py && python3 lessons-src/build_home.py`

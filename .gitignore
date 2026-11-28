@@ -8,3 +8,6 @@ voice-samples/
 .vercel
 .env*
 __pycache__/
+GOAL.md
+CONTENT.md
+receipts/
